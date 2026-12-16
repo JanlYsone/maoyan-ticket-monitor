@@ -1,0 +1,52 @@
+name: 猫眼售票监控
+
+on:
+  schedule:
+    # 每 5 分钟跑一次 (GitHub 的定时任务为 UTC 时间, 全时段都跑)
+    - cron: '*/5 * * * *'
+  # 支持手动触发 (首次配置完想立刻验证时用)
+  workflow_dispatch:
+
+# 防止多次运行并发写状态
+concurrency:
+  group: maoyan-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 用滚动缓存保存跨次运行的状态 (去重记录), 避免每 5 分钟重复推送
+      - name: 恢复状态
+        uses: actions/cache/restore@v4
+        with:
+          path: .state
+          key: state-${{ github.run_id }}
+          restore-keys: |
+            state-
+
+      - name: 查询排片并推送
+        env:
+          WXPUSHER_APPTOKEN: ${{ secrets.WXPUSHER_APPTOKEN }}
+          WXPUSHER_UIDS: ${{ secrets.WXPUSHER_UIDS }}
+          RUN_ONCE: '1'
+        run: node index.js --once
+
+      - name: 保存状态
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: state-${{ github.run_id }}

@@ -1,0 +1,13 @@
+{
+  "name": "maoyan-ticket-monitor",
+  "version": "1.0.0",
+  "description": "猫眼电影售票监控 - 复仇者联盟5 槐房万达 IMAX",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js"
+  }
+}
