@@ -70,20 +70,35 @@ function beijingNow() {
 // ---------- 猫眼排片查询 ----------
 async function fetchMaoyanSchedule() {
   const url = `${CONFIG.maoyanApi}?cinemaId=${CONFIG.cinemaId}`;
-  const resp = await fetch(url, {
-    method: 'GET',
-    headers: {
-      'User-Agent': CONFIG.userAgent,
-      'Referer': CONFIG.referer,
-      'Connection': 'close',
-    },
-  });
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const resp = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'User-Agent': CONFIG.userAgent,
+          'Referer': CONFIG.referer,
+          'Connection': 'close',
+        },
+      });
 
-  if (!resp.ok) {
-    throw new Error(`猫眼API返回 ${resp.status} ${resp.statusText}`);
+      if (!resp.ok) {
+        throw new Error(`猫眼API返回 ${resp.status} ${resp.statusText}`);
+      }
+
+      // 被风控重定向到验证页时会返回 HTML, 解析失败则重试
+      const text = await resp.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new Error(`猫眼API返回非JSON(可能触发风控): ${text.slice(0, 80).replace(/\s+/g, ' ')}`);
+      }
+    } catch (e) {
+      lastErr = e;
+      if (attempt < 3) await new Promise(r => setTimeout(r, 3000));
+    }
   }
-
-  return resp.json();
+  throw lastErr;
 }
 
 // ---------- 从返回数据中提取目标电影的排片 ----------
