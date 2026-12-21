@@ -2,8 +2,8 @@
 
 export const CONFIG = {
   // --- 监控目标 ---
-  cinemaId: '16657',                    // 万达影城(槐房万达广场IMAX店)
-  cinemaName: '万达影城(槐房万达广场IMAX店)',
+  cinemaId: '41476',                    // 中影影城（春风里店）
+  cinemaName: '中影影城（春风里店）',
   movieId: '1474442',                   // 复仇者联盟5
   movieName: '复仇者联盟5',
 
